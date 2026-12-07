@@ -4,8 +4,8 @@ Frontend de la plataforma IoT (Implementación de soluciones IoT): **CONTROL** (
 Es solo el frontend: consume la API FastAPI ya desplegada en AWS ([vehiculo-iot-api](https://github.com/Moy-Gz04/vehiculo-iot-api)) por HTTPS y su canal WebSocket por WSS. No hay backend nuevo ni acceso a MySQL desde el navegador.
 
 - **Página publicada:** https://moy-gz04.github.io/vehiculo-iot-control/ → `#/control` y `#/monitoreo`
-- **Copia servida desde el EC2:** https://13-218-5-111.sslip.io/plataforma/ (mismo código, mismo origen que la API)
-- **API:** https://13-218-5-111.sslip.io (Swagger en `/docs`)
+- **Copia servida desde el EC2:** https://32-194-96-99.sslip.io/plataforma/ (mismo código, mismo origen que la API)
+- **API:** https://32-194-96-99.sslip.io (Swagger en `/docs`)
 - **Versión 4.1 respaldada:** etiqueta `v4.1`
 
 ## Ampliación 4.2 · MONITOREO
@@ -92,7 +92,7 @@ vehiculo-iot-control/
 | Historial | `GET /vehiculos/{id}/historial` → `{ id_vehiculo, limite: 10, total_devueltos, movimientos: [{ id_historial, id_vehiculo, comando, codigo, fecha_hora, origen }] }`, del más reciente al más antiguo, **sin** movimientos de DEMO (`sp_obtener_historial`) |
 | Salud API | `GET /salud` → `{ api: "disponible", servicios, timestamp }` |
 | Diagnóstico RDS | `GET /salud/rds` → `{ rds: "disponible", latencia_ms }` o **503** `{ rds: "no disponible" }` (el backend ejecuta `SELECT 1`) |
-| WebSocket | `wss://13-218-5-111.sslip.io/ws/vehiculos/{id}`; todos los mensajes: `{ evento, id_vehiculo, …, timestamp }` |
+| WebSocket | `wss://32-194-96-99.sslip.io/ws/vehiculos/{id}`; todos los mensajes: `{ evento, id_vehiculo, …, timestamp }` |
 | Eventos | `estado_actual` (al conectar, con `fecha_actualizacion` y `demo_en_curso`) · `movimiento` (después del commit de estado + historial; `id_comando, comando, codigo, origen, modo`) · `soltar` / `mantener` (no se guardan) · `demo_inicio`, `demo_movimiento` (`numero, total_movimientos, comando, duracion_ms…`), `demo_fin`, `demo_cancelada`, `demo_error` · `error` · `pong` |
 
 Ejemplo real de `movimiento` (prueba del 2026-11-13):
@@ -110,7 +110,7 @@ Los GET de MONITOREO no requieren clave. El socket no pide autenticación para e
 | Prueba | Pasos | Qué se debe ver |
 |---|---|---|
 | A · Carga inicial | DevTools → Network → abrir `#/monitoreo` | `GET …/estado` y `GET …/historial` (200), tarjeta con fecha/hora, 10 filas ordenadas. Con un vehículo sin movimientos: «Sin movimientos». |
-| B · Evento en vivo | Conectar un cliente WSS externo (Postman o extensión de Chrome) a `wss://13-218-5-111.sslip.io/ws/vehiculos/1`; desde CONTROL enviar AVANZAR, GIRAR DERECHA y DETENER | El cliente externo recibe los 3 `movimiento`; MONITOREO cambia la tarjeta al instante y la tabla se sincroniza sin recargar (bitácora: evento ↔ `#id`). |
+| B · Evento en vivo | Conectar un cliente WSS externo (Postman o extensión de Chrome) a `wss://32-194-96-99.sslip.io/ws/vehiculos/1`; desde CONTROL enviar AVANZAR, GIRAR DERECHA y DETENER | El cliente externo recibe los 3 `movimiento`; MONITOREO cambia la tarjeta al instante y la tabla se sincroniza sin recargar (bitácora: evento ↔ `#id`). |
 | C · Origen externo y límite | Mandar más de 10 comandos desde otra pestaña o el celular | MONITOREO se actualiza solo; la tabla siempre tiene 10 filas, sin duplicados, la más nueva arriba. |
 | D · Reconexión | *Probar reconexión WSS*, o DevTools → Network → Offline y volver | WSS: Desconectado → Reconectando → En línea; la bitácora muestra la nueva carga REST. API y RDS se comprueban aparte (`/salud`, `/salud/rds`). |
 | E · DEMO | CONTROL → DEMO → Iniciar | Tarjeta y cinta «paso n/N»; la tabla no cambia y la bitácora lo confirma. Joystick y ALTO siguen funcionando. |
